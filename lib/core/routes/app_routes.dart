@@ -22,4 +22,8 @@ class AppRoutes {
   static const community = '/community';
   static const chat = '/chat';
 
+  // Following and Followers
+  static const String userProfile = '/userprofile';
+  static const String followingProfile = '/followingprofile';
+  static const String followersProfile = '/followersprofile';
 }

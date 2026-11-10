@@ -12,6 +12,9 @@ import 'package:social_media_app/features/auth/presentation/pages/reset_password
 import 'package:social_media_app/features/auth/presentation/pages/signup/signup_page.dart';
 import 'package:social_media_app/features/auth/presentation/pages/splash/splash_page.dart';
 import 'package:social_media_app/features/auth/presentation/pages/verification/verification_page.dart';
+import 'package:social_media_app/features/following_followers/presentation/pages/followers_profile.dart';
+import 'package:social_media_app/features/following_followers/presentation/pages/following_profile.dart';
+import 'package:social_media_app/features/following_followers/presentation/pages/user_profile_page.dart';
 import 'package:social_media_app/features/profile/presentation/bloc/profile/profile_cubit.dart';
 import 'package:social_media_app/features/profile/presentation/pages/complete_profile_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -24,9 +27,11 @@ import 'package:social_media_app/features/post_details/presentation/pages/post_d
 import '../../features/home/presentation/pages/home_shell.dart';
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: FirebaseAuth.instance.currentUser != null
-      ? AppRoutes.home
-      : AppRoutes.auth,
+  initialLocation: AppRoutes.userProfile,
+  //  FirebaseAuth.instance.currentUser != null
+  //     ? AppRoutes.home
+  //     : AppRoutes.auth,
+
   routes: [
     GoRoute(
       path: AppRoutes.splash,
@@ -175,6 +180,18 @@ final GoRouter appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: AppRoutes.userProfile,
+      builder: (context, state) => UserProfilePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.followingProfile,
+      builder: (context, state) => const FollowingProfile(),
+    ),
+    GoRoute(
+      path: AppRoutes.followersProfile,
+      builder: (context, state) => const FollowersProfile(),
     ),
   ],
 );
