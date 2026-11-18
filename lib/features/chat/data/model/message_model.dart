@@ -8,6 +8,7 @@ class MessageModel extends Message {
     required super.text,
     required super.image,
     required super.timestamp,
+    required super.isRead,
   });
 
   factory MessageModel.fromJson(Map<String, dynamic> json) {
@@ -19,6 +20,7 @@ class MessageModel extends Message {
       text: json['text'] as String,
       image: json['image'] as String?,
       timestamp: timestamp is Timestamp ? timestamp.toDate() : null,
+      isRead: json['isRead'] as bool? ?? false,
     );
   }
 }

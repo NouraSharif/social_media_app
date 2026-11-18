@@ -89,4 +89,70 @@ class ChatsRemoteDataSourceImpl implements ChatsRemoteDataSource {
       'hiddenFor': FieldValue.arrayUnion([currentUserId]),
     });
   }
+
+  @override
+  Stream<List<ChatModel>> getChatsWithUnreadMessages() {
+    final currentUserId = _firebaseAuth.currentUser?.uid;
+
+    if (currentUserId == null) {
+      return Stream.error(Exception('User is not authenticated'));
+    }
+
+    return _firestore
+        .collection('chats')
+        .where('participants', arrayContains: currentUserId)
+        .snapshots()
+        .asyncMap((snapshot) async {
+          final chats = await Future.wait(
+            snapshot.docs.map((chat) async {
+              final unreadMessages = await chat.reference
+                  .collection('messages')
+                  .where('isRead', isEqualTo: false)
+                  .where('senderId', isNotEqualTo: currentUserId)
+                  .limit(1)
+                  .get();
+
+              if (unreadMessages.docs.isEmpty) {
+                return null;
+              }
+
+              final data = chat.data();
+
+              final participants = List<String>.from(
+                data['participants'] ?? [],
+              );
+
+              final otherUsers = participants
+                  .where((id) => id != currentUserId)
+                  .toList();
+
+              if (otherUsers.length != 1) {
+                return null;
+              }
+
+              final otherUserId = otherUsers.first;
+
+              final profileSnapshot = await _firestore
+                  .collection('profiles')
+                  .doc(otherUserId)
+                  .get();
+
+              final profileData = profileSnapshot.data() ?? {};
+
+              return ChatModel.fromJson({
+                'chatId': chat.id,
+                'otherUserId': otherUserId,
+                'image': profileData['profileImageUrl'],
+                'displayName': profileData['displayName'] ?? 'Unknown user',
+                'userName': profileData['username'] ?? 'Unknown user',
+                'lastMessage': data['lastMessage'],
+                'lastMessageAt': data['lastMessageAt'],
+                'lastMessageSenderId': data['lastMessageSenderId'],
+              });
+            }),
+          );
+
+          return chats.whereType<ChatModel>().toList();
+        });
+  }
 }

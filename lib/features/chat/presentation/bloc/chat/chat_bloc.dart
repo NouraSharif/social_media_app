@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_media_app/features/chat/domain/entities/message.dart';
 import 'package:social_media_app/features/chat/domain/usecases/chat/get_messages.dart';
 import 'package:social_media_app/features/chat/domain/usecases/chat/get_or_create_chat.dart';
+import 'package:social_media_app/features/chat/domain/usecases/chat/mark_messages_as_read.dart';
 import 'package:social_media_app/features/chat/domain/usecases/chat/send_message.dart';
 import 'package:social_media_app/features/chat/domain/usecases/chat/upload_chat_image_usecase.dart';
 import 'package:social_media_app/features/chat/presentation/bloc/chat/chat_event.dart';
@@ -12,6 +13,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   final GetMessagesUseCase getMessagesUseCase;
   final UploadChatImageUseCase uploadChatImageUseCase;
   final GetOrCreateChatUseCase getOrCreateChatUseCase;
+  final MarkMessagesAsReadUseCase markMessagesAsReadUseCase;
 
   List<Message> _messages = [];
   bool _isSending = false;
@@ -21,10 +23,12 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     required this.getMessagesUseCase,
     required this.uploadChatImageUseCase,
     required this.getOrCreateChatUseCase,
+    required this.markMessagesAsReadUseCase,
   }) : super(ChatInitial()) {
     on<SendMessage>(_sendMessage);
     on<GetMessages>(_getMessages);
     on<OpenNewChat>(_openChat);
+    on<MarkMessagesAsRead>(_markMessagesAsRead);
   }
 
   Future<void> _sendMessage(SendMessage event, Emitter<ChatState> emit) async {
@@ -51,6 +55,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         text: originalMessage.text,
         image: imagePath,
         timestamp: originalMessage.timestamp,
+        isRead: false,
       );
       await sendMessageUseCase.call(message);
 
@@ -85,6 +90,13 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     } catch (e) {
       emit(ChatFailure(e.toString()));
     }
+  }
+
+  Future<void> _markMessagesAsRead(
+    MarkMessagesAsRead event,
+    Emitter<ChatState> emit,
+  ) async {
+    await markMessagesAsReadUseCase.call(event.chatId);
   }
 }
 

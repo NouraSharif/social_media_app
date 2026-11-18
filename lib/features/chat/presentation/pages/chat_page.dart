@@ -52,9 +52,13 @@ class _ChatPageState extends State<ChatPage> {
     super.initState();
 
     if (widget.chatId.isEmpty) {
-      context.read<ChatBloc>().add(OpenNewChat(widget.otherUserId));
+      context.read<ChatBloc>().add(
+        OpenNewChat(otherUserId: widget.otherUserId),
+      );
     } else {
       context.read<ChatBloc>().add(GetMessages(chatId: widget.chatId));
+
+      context.read<ChatBloc>().add(MarkMessagesAsRead(chatId: widget.chatId));
     }
   }
 
@@ -92,6 +96,7 @@ class _ChatPageState extends State<ChatPage> {
           text: text,
           image: null,
           timestamp: DateTime.now(),
+          isRead: false,
         ),
         imageBytes: selectedImage,
         imageName: selectedImageName,
@@ -124,6 +129,9 @@ class _ChatPageState extends State<ChatPage> {
   void _handleChatState(ChatState state) {
     if (state is ChatReady) {
       context.read<ChatBloc>().add(GetMessages(chatId: state.chatId));
+
+      context.read<ChatBloc>().add(MarkMessagesAsRead(chatId: state.chatId));
+
       return;
     }
 
@@ -176,7 +184,7 @@ class _ChatPageState extends State<ChatPage> {
           userImage: widget.image,
           displayName: widget.displayName,
           username: widget.userName,
-          isActive: true,
+          isActive: false,
         ),
       ),
       body: BlocConsumer<ChatBloc, ChatState>(

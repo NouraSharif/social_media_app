@@ -20,4 +20,14 @@ class ChatRepositoryImpl implements ChatRepository {
   Future<String> getOrCreateChat(String otherUserId) {
     return dataSource.getOrCreateChat(otherUserId);
   }
+
+  @override
+  Future<int> getUnreadMessageCount(String chatId) {
+    return dataSource.getUnreadMessageCount(chatId);
+  }
+
+  @override
+  Future<void> markMessagesAsRead(String chatId) {
+    return dataSource.markMessagesAsRead(chatId);
+  }
 }

@@ -12,9 +12,10 @@ class ChatListItem extends StatelessWidget {
     required this.lastMessageAt,
     required this.image,
     required this.isActive,
-    required this.unreadCount,
+    this.unreadCount,
     required this.onDelete,
     required this.onTap,
+    this.isRequest = false,
   });
 
   final String chatId;
@@ -25,9 +26,11 @@ class ChatListItem extends StatelessWidget {
 
   final bool isActive;
 
-  final int unreadCount;
+  final int? unreadCount;
   final VoidCallback? onDelete;
   final VoidCallback? onTap;
+
+  final bool isRequest;
 
   String _formatMessageTime(DateTime? dateTime) {
     if (dateTime == null) return '';
@@ -142,19 +145,29 @@ class ChatListItem extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-
-                  Text(
-                    lastMessage.isEmpty ? 'Sent a photo' : lastMessage,
-                    style: unreadCount > 0
-                        ? const TextStyle(
+                  !isRequest
+                      ? Text(
+                          lastMessage.isEmpty ? 'Sent a photo' : lastMessage,
+                          style: unreadCount! > 0
+                              ? const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.textPrimary,
+                                )
+                              : AppTextStyles.small,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        )
+                      : Text(
+                          lastMessage.isEmpty ? 'Sent a photo' : lastMessage,
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                             color: AppColors.textPrimary,
-                          )
-                        : AppTextStyles.small,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                 ],
               ),
             ),
@@ -162,19 +175,6 @@ class ChatListItem extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                unreadCount > 0
-                    ? Container(
-                        padding: const EdgeInsets.all(5),
-                        decoration: BoxDecoration(
-                          color: AppColors.orangeSurface,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          '$unreadCount',
-                          style: TextStyle(color: AppColors.primary),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
                 Text(
                   _formatMessageTime(lastMessageAt),
                   style: TextStyle(
@@ -183,6 +183,21 @@ class ChatListItem extends StatelessWidget {
                     color: const Color(0xFFB9BDC1),
                   ),
                 ),
+                !isRequest
+                    ? unreadCount! > 0
+                          ? Container(
+                              padding: const EdgeInsets.all(5),
+                              decoration: BoxDecoration(
+                                color: AppColors.orangeSurface,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '$unreadCount',
+                                style: TextStyle(color: AppColors.primary),
+                              ),
+                            )
+                          : const SizedBox.shrink()
+                    : const SizedBox.shrink(),
               ],
             ),
           ],

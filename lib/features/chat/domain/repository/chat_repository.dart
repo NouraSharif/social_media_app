@@ -4,4 +4,6 @@ abstract class ChatRepository {
   Future<void> sendMessage(Message message);
   Stream<List<Message>> getMessages(String chatId);
   Future<String> getOrCreateChat(String otherUserId);
+  Future<int> getUnreadMessageCount(String chatId);
+  Future<void> markMessagesAsRead(String chatId);
 }

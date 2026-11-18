@@ -12,6 +12,9 @@ import 'package:social_media_app/features/auth/domain/usecases/signup.dart';
 import 'package:social_media_app/features/auth/domain/usecases/verification.dart';
 import 'package:social_media_app/features/auth/domain/usecases/verify_reset_otp.dart';
 import 'package:social_media_app/features/auth/presentation/bloc/verification/verification_cubit.dart';
+import 'package:social_media_app/features/chat/domain/usecases/chat/get_unread_message_count.dart';
+import 'package:social_media_app/features/chat/domain/usecases/chat/mark_messages_as_read.dart';
+import 'package:social_media_app/features/chat/domain/usecases/chats/get_chats_with_unread_messages.dart';
 import 'package:social_media_app/features/search/data/datasource/search_users_remote_data_source_impl.dart';
 import 'package:social_media_app/features/chat/data/datasource/new_message_user_remote_data_sorce_impl.dart';
 import 'package:social_media_app/features/search/data/repository/search_users_repository_impl.dart';
@@ -104,6 +107,9 @@ final chatsRemoteDataSource = ChatsRemoteDataSourceImpl(
 final chatsRepository = ChatsRepositoryImpl(chatsRemoteDataSource);
 final getChatsUseCase = GetChatsUseCase(chatsRepository);
 final deleteChatUseCase = DeleteChatUseCase(chatsRepository);
+final getChatsWithUnreadMessagesUseCase = GetChatsWithUnreadMessagesUseCase(
+  chatsRepository,
+);
 
 final newMessageUserRemoteDataSorce = NewMessageUserRemoteDataSorceImpl(
   firebaseAuth,
@@ -136,6 +142,11 @@ final uploadChatImageUseCase = UploadChatImageUseCase(
   chatImageStorageRepository,
 );
 
+final getUnreadMessageCountUseCase = GetUnreadMessageCountUseCase(
+  chatRepository,
+);
+
+final markMessagesAsReadUseCase = MarkMessagesAsReadUseCase(chatRepository);
 // Search
 final searchUsersRemoteDataSource = SearchUsersRemoteDataSourceImpl(
   firebaseAuth,

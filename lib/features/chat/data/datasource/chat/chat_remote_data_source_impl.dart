@@ -42,6 +42,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
         'text': message.text,
         'image': message.image,
         'timestamp': timestamp,
+        'isRead': false,
       });
 
       if (isNewChat) {
@@ -149,5 +150,46 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
 
     // Return the deterministic ID without creating an empty chat.
     return base64Url.encode(utf8.encode(participants.join('|')));
+  }
+
+  @override
+  Future<int> getUnreadMessageCount(String chatId) async {
+    final result = await _firestore
+        .collection('chats')
+        .doc(chatId)
+        .collection('messages')
+        .where('receiverId', isEqualTo: _auth.currentUser!.uid)
+        .where('isRead', isEqualTo: false)
+        .count()
+        .get();
+
+    return result.count ?? 0;
+  }
+
+  @override
+  Future<void> markMessagesAsRead(String chatId) async {
+    final currentUserId = _auth.currentUser?.uid;
+
+    if (currentUserId == null) {
+      throw Exception('User is not authenticated');
+    }
+
+    final messagesSnapshot = await _firestore
+        .collection('chats')
+        .doc(chatId)
+        .collection('messages')
+        .where('isRead', isEqualTo: false)
+        .where('senderId', isNotEqualTo: currentUserId)
+        .get();
+
+    if (messagesSnapshot.docs.isEmpty) return;
+
+    final batch = _firestore.batch();
+
+    for (final message in messagesSnapshot.docs) {
+      batch.update(message.reference, {'isRead': true});
+    }
+
+    await batch.commit();
   }
 }

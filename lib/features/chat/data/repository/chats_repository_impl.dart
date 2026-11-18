@@ -18,4 +18,9 @@ class ChatsRepositoryImpl implements ChatsRepository {
   Future<void> deleteChat(String chatId) {
     return dataSource.deleteChat(chatId);
   }
+
+  @override
+  Stream<List<ChatEntity>> getChatsWithUnreadMessages() {
+    return dataSource.getChatsWithUnreadMessages();
+  }
 }

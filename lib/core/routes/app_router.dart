@@ -118,6 +118,8 @@ final GoRouter appRouter = GoRouter(
         create: ((context) => ChatsCubit(
           getChatsUseCase: getChatsUseCase,
           deleteChatUseCase: deleteChatUseCase,
+          getUnreadMessageCountUseCase: getUnreadMessageCountUseCase,
+          getChatsWithUnreadMessagesUseCase: getChatsWithUnreadMessagesUseCase,
         )),
         child: MessagesPage(),
       ),
@@ -140,6 +142,7 @@ final GoRouter appRouter = GoRouter(
             getMessagesUseCase: getMessagesUseCase,
             uploadChatImageUseCase: uploadChatImageUseCase,
             getOrCreateChatUseCase: getOrCreateChatUseCase,
+            markMessagesAsReadUseCase: markMessagesAsReadUseCase,
           ),
           child: ChatPage(
             chatId: data['chatId'] as String,

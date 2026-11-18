@@ -31,5 +31,13 @@ class GetMessages extends ChatEvent {
 class OpenNewChat extends ChatEvent {
   final String otherUserId;
 
-  const OpenNewChat(this.otherUserId);
+  const OpenNewChat({required this.otherUserId});
+}
+
+class MarkMessagesAsRead extends ChatEvent {
+  final String chatId;
+  const MarkMessagesAsRead({required this.chatId});
+
+  @override
+  List<Object?> get props => [chatId];
 }

@@ -30,10 +30,30 @@ class _MessagesPageState extends State<MessagesPage>
   @override
   void initState() {
     super.initState();
+
     _tabController = TabController(length: 2, vsync: this);
-    _tabController.addListener(() => setState(() {}));
+
+    _tabController.addListener(_handleTabChange);
 
     context.read<ChatsCubit>().getChats();
+  }
+
+  int _lastLoadedTab = 0;
+
+  void _handleTabChange() {
+    setState(() {});
+
+    if (_tabController.indexIsChanging) return;
+
+    if (_lastLoadedTab != _tabController.index) {
+      _lastLoadedTab = _tabController.index;
+
+      if (_tabController.index == 0) {
+        context.read<ChatsCubit>().getChats();
+      } else {
+        context.read<ChatsCubit>().getChatsWithUnreadMessages();
+      }
+    }
   }
 
   @override
@@ -141,19 +161,67 @@ class _MessagesPageState extends State<MessagesPage>
                                   itemCount: state.chats.length,
                                   itemBuilder: (context, i) {
                                     final chat = state.chats[i];
+
+                                    return FutureBuilder(
+                                      future: context
+                                          .read<ChatsCubit>()
+                                          .getUnreadMessageCount(chat.chatId),
+                                      builder: ((context, snapshot) {
+                                        int unreadCount = snapshot.data ?? 0;
+                                        return ChatListItem(
+                                          chatId: chat.chatId,
+                                          image: chat.image,
+                                          displayName: chat.displayName,
+                                          lastMessage: chat.lastMessage,
+                                          lastMessageAt: chat.lastMessageAt,
+                                          isActive: false,
+                                          unreadCount: unreadCount,
+                                          onDelete: () {
+                                            context
+                                                .read<ChatsCubit>()
+                                                .deleteChat(chat.chatId);
+                                          },
+                                          onTap: () {
+                                            context.push(
+                                              AppRoutes.chat,
+                                              extra: {
+                                                'chatId': chat.chatId,
+                                                'otherUserId': chat.otherUserId,
+                                                'displayName': chat.displayName,
+                                                'userName': chat.userName,
+                                                'image': chat.image,
+                                              },
+                                            );
+                                          },
+                                        );
+                                      }),
+                                    );
+                                  },
+                                )
+                        : const SizedBox.expand(),
+                    // Requests
+                    state is ChatsLoading
+                        ? const Center(child: CircularProgressIndicator())
+                        : state is UnreadChatsLoaded
+                        ? state.chats.isEmpty
+                              ? const EmptyStateMessage(message: 'No Request')
+                              : ListView.separated(
+                                  padding: const EdgeInsets.only(top: 10),
+                                  separatorBuilder: (context, i) =>
+                                      const SizedBox(height: 15),
+                                  itemCount: state.chats.length,
+                                  itemBuilder: (context, i) {
+                                    final chat = state.chats[i];
+
                                     return ChatListItem(
                                       chatId: chat.chatId,
                                       image: chat.image,
                                       displayName: chat.displayName,
                                       lastMessage: chat.lastMessage,
                                       lastMessageAt: chat.lastMessageAt,
-                                      isActive: true,
-                                      unreadCount: 0,
-                                      onDelete: () {
-                                        context.read<ChatsCubit>().deleteChat(
-                                          chat.chatId,
-                                        );
-                                      },
+                                      isActive: false,
+                                      isRequest: true,
+                                      onDelete: () {},
                                       onTap: () {
                                         context.push(
                                           AppRoutes.chat,
@@ -170,8 +238,6 @@ class _MessagesPageState extends State<MessagesPage>
                                   },
                                 )
                         : const SizedBox.expand(),
-                    // Requests
-                    const EmptyStateMessage(message: 'No requests'),
                   ],
                 ),
               ),

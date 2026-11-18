@@ -19,6 +19,14 @@ class ChatsLoaded extends ChatsState {
   List<Object?> get props => [chats];
 }
 
+class UnreadChatsLoaded extends ChatsState {
+  final List<ChatEntity> chats;
+  const UnreadChatsLoaded(this.chats);
+
+  @override
+  List<Object?> get props => [chats];
+}
+
 class ChatsFailure extends ChatsState {
   final String message;
   const ChatsFailure(this.message);

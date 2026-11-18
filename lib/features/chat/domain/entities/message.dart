@@ -6,6 +6,7 @@ class Message extends Equatable {
   final String text;
   final String? image;
   final DateTime? timestamp;
+  final bool isRead;
 
   const Message({
     required this.senderId,
@@ -13,8 +14,16 @@ class Message extends Equatable {
     required this.text,
     required this.image,
     required this.timestamp,
+    required this.isRead,
   });
 
   @override
-  List<Object?> get props => [senderId, receiverId, text, image, timestamp];
+  List<Object?> get props => [
+    senderId,
+    receiverId,
+    text,
+    image,
+    timestamp,
+    isRead,
+  ];
 }
