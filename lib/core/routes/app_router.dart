@@ -15,6 +15,10 @@ import 'package:social_media_app/features/auth/presentation/pages/verification/v
 import 'package:social_media_app/features/following_followers/presentation/pages/followers_profile.dart';
 import 'package:social_media_app/features/following_followers/presentation/pages/following_profile.dart';
 import 'package:social_media_app/features/following_followers/presentation/pages/user_profile_page.dart';
+import 'package:social_media_app/features/home/presentation/bloc/post_feed_bloc.dart';
+import 'package:social_media_app/features/home/presentation/bloc/post_feed_event.dart';
+import 'package:social_media_app/features/posts/domain/usecases/get_posts_usecase.dart';
+import 'package:social_media_app/features/posts/domain/usecases/toggle_post_like_usecase.dart';
 import 'package:social_media_app/features/profile/presentation/bloc/profile/profile_cubit.dart';
 import 'package:social_media_app/features/profile/presentation/pages/complete_profile_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -183,7 +187,13 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.userProfile,
-      builder: (context, state) => UserProfilePage(),
+      builder: (context, state) => BlocProvider(
+        create: (context) => PostFeedBloc(
+          togglePostLikeUseCase: sl<TogglePostLikeUseCase>(),
+          getPostsUseCase: sl<GetPostsUseCase>(),
+        )..add(const PostFeedRequested()),
+        child: UserProfilePage(),
+      ),
     ),
     GoRoute(
       path: AppRoutes.followingProfile,
