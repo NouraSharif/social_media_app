@@ -26,16 +26,20 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
 
     final participants = [currentUserId, message.receiverId]..sort();
 
+    final chatId = base64Url.encode(utf8.encode(participants.join('|')));
+
+    final chatRef = _firestore.collection('chats').doc(chatId);
+
     try {
-      final chatId = base64Url.encode(utf8.encode(participants.join('|')));
-      final chatRef = _firestore.collection('chats').doc(chatId);
       final chatDoc = await chatRef.get();
       final isNewChat = !chatDoc.exists;
 
       final messageRef = chatRef.collection('messages').doc();
+
       final batch = _firestore.batch();
       final timestamp = FieldValue.serverTimestamp();
 
+      // Create message
       batch.set(messageRef, {
         'senderId': currentUserId,
         'receiverId': message.receiverId,
@@ -46,6 +50,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       });
 
       if (isNewChat) {
+        // Create new chat with first message
         batch.set(chatRef, {
           'participants': participants,
           'createdAt': timestamp,
@@ -56,6 +61,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
           'hasMessages': true,
         });
       } else {
+        // Update existing chat
         batch.update(chatRef, {
           'lastMessage': message.text,
           'lastMessageAt': timestamp,
@@ -99,7 +105,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
         );
       }
 
-      // لا تفتح الـ listener على الرسائل إذا الشات لسا pending على السيرفر
+      // Wait until chat is committed to the server
       if (chatSnapshot.metadata.hasPendingWrites) {
         return Stream.value(<Message>[]);
       }
@@ -130,7 +136,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
 
     final participants = [currentUserId, otherUserId]..sort();
 
-    // Search for an existing conversation.
+    // Search for an existing conversation
     final snapshot = await _firestore
         .collection('chats')
         .where('participants', arrayContains: currentUserId)
@@ -148,17 +154,23 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       return existingChat.id;
     }
 
-    // Return the deterministic ID without creating an empty chat.
+    // Return deterministic ID without creating an empty chat
     return base64Url.encode(utf8.encode(participants.join('|')));
   }
 
   @override
   Future<int> getUnreadMessageCount(String chatId) async {
+    final currentUserId = _auth.currentUser?.uid;
+
+    if (currentUserId == null) {
+      throw Exception('User is not authenticated');
+    }
+
     final result = await _firestore
         .collection('chats')
         .doc(chatId)
         .collection('messages')
-        .where('receiverId', isEqualTo: _auth.currentUser!.uid)
+        .where('receiverId', isEqualTo: currentUserId)
         .where('isRead', isEqualTo: false)
         .count()
         .get();
@@ -174,16 +186,31 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       throw Exception('User is not authenticated');
     }
 
+    // Check chat existence and participation
+    final chatDoc = await _firestore.collection('chats').doc(chatId).get();
+
+    if (!chatDoc.exists) return;
+
+    final participants = List<String>.from(
+      chatDoc.data()?['participants'] ?? [],
+    );
+
+    if (!participants.contains(currentUserId)) {
+      throw Exception('Current user is not a participant in this chat');
+    }
+
+    // Get unread messages received by current user
     final messagesSnapshot = await _firestore
         .collection('chats')
         .doc(chatId)
         .collection('messages')
+        .where('receiverId', isEqualTo: currentUserId)
         .where('isRead', isEqualTo: false)
-        .where('senderId', isNotEqualTo: currentUserId)
         .get();
 
     if (messagesSnapshot.docs.isEmpty) return;
 
+    // Update all unread messages
     final batch = _firestore.batch();
 
     for (final message in messagesSnapshot.docs) {
