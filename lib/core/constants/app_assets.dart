@@ -1,14 +1,15 @@
 // ignore_for_file: prefer_single_quotes
 class Assets {
   Assets._();
-  
+
   /// Assets for imagesCheckEmail
   /// assets/images/check_email.png
   static const String imagesCheckEmail = "assets/images/check_email.png";
 
   /// Assets for imagesDocumentPicture
   /// assets/images/document_picture.png
-  static const String imagesDocumentPicture = "assets/images/document_picture.png";
+  static const String imagesDocumentPicture =
+      "assets/images/document_picture.png";
 
   /// Assets for imagesDownload
   /// assets/images/download.png
@@ -37,5 +38,24 @@ class Assets {
   /// Assets for imagesVideoPicture
   /// assets/images/video_picture.png
   static const String imagesVideoPicture = "assets/images/video_picture.png";
-}
 
+  /// Assets for imagesCategoriesPicsC1
+  /// assets/images/categories_pics/c1.jpg
+  static const String imagesCategoriesPicsC1 =
+      "assets/images/categories_pics/c1.jpg";
+
+  /// Assets for imagesCategoriesPicsC2
+  /// assets/images/categories_pics/c2.jpg
+  static const String imagesCategoriesPicsC2 =
+      "assets/images/categories_pics/c2.jpg";
+
+  /// Assets for imagesCategoriesPicsC3
+  /// assets/images/categories_pics/c3.jpg
+  static const String imagesCategoriesPicsC3 =
+      "assets/images/categories_pics/c3.jpg";
+
+  /// Assets for imagesCategoriesPicsC4
+  /// assets/images/categories_pics/c4.jpg
+  static const String imagesCategoriesPicsC4 =
+      "assets/images/categories_pics/c4.jpg";
+}

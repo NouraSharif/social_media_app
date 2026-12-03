@@ -13,6 +13,16 @@ class AppRoutes {
   static const String verification = '/verification';
   static const String completeProfile = '/completeprofile';
 
+  // Home
+  static const home = '/home';
+  static const profile = '/profile';
+  static const createPost = '/create-post';
+  static const postDetails = '/post-details/:postId';
+  static String postDetailsPath(String postId) => '/post-details/$postId';
+
+  //
+  static const community = '/community';
+
   // Chatting
   static const String messages = '/messages';
   static const String searchChat = '/searchchat';
