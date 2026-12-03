@@ -3,6 +3,7 @@ class AppRoutes {
 
   // Authentication
   static const String splash = '/splash';
+
   static const String auth = '/auth';
   static const String login = '/login';
   static const String signup = '/signup';
@@ -11,6 +12,7 @@ class AppRoutes {
   static const String newPassword = '/newpassword';
   static const String verification = '/verification';
   static const String completeProfile = '/completeprofile';
+
   // Home
   static const home = '/home';
   static const profile = '/profile';
@@ -20,6 +22,9 @@ class AppRoutes {
 
   //
   static const community = '/community';
-  static const chat = '/chat';
 
+  // Chatting
+  static const String messages = '/messages';
+  static const String searchChat = '/searchchat';
+  static const String chat = '/chat';
 }
