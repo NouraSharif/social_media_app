@@ -12,6 +12,8 @@ import 'package:social_media_app/features/auth/presentation/pages/reset_password
 import 'package:social_media_app/features/auth/presentation/pages/signup/signup_page.dart';
 import 'package:social_media_app/features/auth/presentation/pages/splash/splash_page.dart';
 import 'package:social_media_app/features/auth/presentation/pages/verification/verification_page.dart';
+import 'package:social_media_app/features/following_followers/presentation/bloc/follow_cubit.dart';
+import 'package:social_media_app/features/following_followers/presentation/bloc/follow_user_cubit.dart';
 import 'package:social_media_app/features/following_followers/presentation/pages/followers_profile.dart';
 import 'package:social_media_app/features/following_followers/presentation/pages/following_profile.dart';
 import 'package:social_media_app/features/following_followers/presentation/pages/user_profile_page.dart';
@@ -187,21 +189,75 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.userProfile,
-      builder: (context, state) => BlocProvider(
-        create: (context) => PostFeedBloc(
-          togglePostLikeUseCase: sl<TogglePostLikeUseCase>(),
-          getPostsUseCase: sl<GetPostsUseCase>(),
-        )..add(const PostFeedRequested()),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) => PostFeedBloc(
+              togglePostLikeUseCase: sl<TogglePostLikeUseCase>(),
+              getPostsUseCase: sl<GetPostsUseCase>(),
+            )..add(const PostFeedRequested()),
+          ),
+          BlocProvider(
+            create: ((context) => FollowCubit(
+              addFollowUsecase: addFollowUsecase,
+              deleteFollowingUsecase: deleteFollowingUsecase,
+              isFollowingUsecase: isFollowingUsecase,
+              followingCountUsecase: followingCountUsecase,
+              followersCountUsecase: followersCountUsecase,
+            )),
+          ),
+        ],
         child: UserProfilePage(),
       ),
     ),
     GoRoute(
       path: AppRoutes.followingProfile,
-      builder: (context, state) => const FollowingProfile(),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: ((context) => FollowUserCubit(
+              getFollowingUsecase: getFollowingUsecase,
+              getFollowersUsecase: getFollowersUsecase,
+              deleteFollowersUsecase: deleteFollowersUsecase,
+            )),
+          ),
+          BlocProvider(
+            create: ((context) => FollowCubit(
+              addFollowUsecase: addFollowUsecase,
+              deleteFollowingUsecase: deleteFollowingUsecase,
+              isFollowingUsecase: isFollowingUsecase,
+              followingCountUsecase: followingCountUsecase,
+              followersCountUsecase: followersCountUsecase,
+            )),
+          ),
+        ],
+        child: FollowingProfile(),
+      ),
     ),
+
     GoRoute(
       path: AppRoutes.followersProfile,
-      builder: (context, state) => const FollowersProfile(),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: ((context) => FollowUserCubit(
+              getFollowingUsecase: getFollowingUsecase,
+              getFollowersUsecase: getFollowersUsecase,
+              deleteFollowersUsecase: deleteFollowersUsecase,
+            )),
+          ),
+          BlocProvider(
+            create: ((context) => FollowCubit(
+              addFollowUsecase: addFollowUsecase,
+              deleteFollowingUsecase: deleteFollowingUsecase,
+              isFollowingUsecase: isFollowingUsecase,
+              followingCountUsecase: followingCountUsecase,
+              followersCountUsecase: followersCountUsecase,
+            )),
+          ),
+        ],
+        child: FollowersProfile(),
+      ),
     ),
   ],
 );

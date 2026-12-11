@@ -1,3 +1,13 @@
+import 'package:social_media_app/features/following_followers/data/datasources/follow_remote_data_source_impl.dart';
+import 'package:social_media_app/features/following_followers/data/repositories/follow_repository_impl.dart';
+import 'package:social_media_app/features/following_followers/domain/usecases/add_follow_usecase.dart';
+import 'package:social_media_app/features/following_followers/domain/usecases/delete_followers_usecase.dart';
+import 'package:social_media_app/features/following_followers/domain/usecases/delete_following_usecase.dart';
+import 'package:social_media_app/features/following_followers/domain/usecases/followers_count_usecase.dart';
+import 'package:social_media_app/features/following_followers/domain/usecases/following_count_usecase.dart';
+import 'package:social_media_app/features/following_followers/domain/usecases/get_followers_usecase.dart';
+import 'package:social_media_app/features/following_followers/domain/usecases/get_following_usecase.dart';
+import 'package:social_media_app/features/following_followers/domain/usecases/is_following_usecase.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:get_it/get_it.dart';
@@ -98,6 +108,21 @@ final uploadProfileImage = UploadProfileImage(profileRepository);
 
 final createBasicProfile = CreateBasicProfile(profileRepository);
 final updateProfile = UpdateProfile(profileRepository);
+
+// Following-Followers
+final followRemoteDataSource = FollowRemoteDataSourceImpl(
+  firebaseAuth,
+  firestore,
+);
+final followRepository = FollowRepositoryImpl(followRemoteDataSource);
+final addFollowUsecase = AddFollowUsecase(followRepository);
+final deleteFollowingUsecase = DeleteFollowingUsecase(followRepository);
+final isFollowingUsecase = IsFollowingUsecase(followRepository);
+final followingCountUsecase = FollowingCountUseCase(followRepository);
+final followersCountUsecase = FollowersCountUseCase(followRepository);
+final getFollowingUsecase = GetFollowingUsecase(followRepository);
+final getFollowersUsecase = GetFollowersUsecase(followRepository);
+final deleteFollowersUsecase = DeleteFollowersUsecase(followRepository);
 
 final GetIt sl = GetIt.instance;
 
