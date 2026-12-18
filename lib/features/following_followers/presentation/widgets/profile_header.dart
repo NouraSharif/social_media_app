@@ -1,7 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:go_router/go_router.dart';
 import 'package:social_media_app/core/constants/app_colors.dart';
-import 'package:social_media_app/core/routes/app_routes.dart';
 import 'package:social_media_app/core/utils/context_extension.dart';
 import 'package:social_media_app/features/following_followers/presentation/widgets/stat_item.dart';
 
@@ -13,6 +11,8 @@ class ProfileHeader extends StatelessWidget {
     required this.postCount,
     required this.followersCount,
     required this.followingCount,
+    required this.onTapFollowers,
+    required this.onTapFollowing,
   });
 
   final String? image;
@@ -20,6 +20,8 @@ class ProfileHeader extends StatelessWidget {
   final String postCount;
   final String followersCount;
   final String followingCount;
+  final void Function() onTapFollowers;
+  final void Function() onTapFollowing;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +47,7 @@ class ProfileHeader extends StatelessWidget {
                           child: Icon(
                             CupertinoIcons.person_fill,
                             color: Color(0xFF9397A8),
+                            size: 43,
                           ),
                         );
                       },
@@ -82,14 +85,14 @@ class ProfileHeader extends StatelessWidget {
                       child: StatItem(
                         title: 'Followers',
                         number: followersCount,
-                        onTap: () => context.push(AppRoutes.followersProfile),
+                        onTap: onTapFollowers,
                       ),
                     ),
                     Expanded(
                       child: StatItem(
                         title: 'Following',
                         number: followingCount,
-                        onTap: () => context.push(AppRoutes.followingProfile),
+                        onTap: onTapFollowing,
                       ),
                     ),
                   ],

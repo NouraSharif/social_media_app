@@ -35,6 +35,8 @@ class FollowCubit extends Cubit<FollowState> {
     try {
       await addFollowUsecase.call(otherUserId);
 
+      if (isClosed) return;
+
       emit(
         state.copyWith(
           isActionLoading: false,
@@ -67,6 +69,8 @@ class FollowCubit extends Cubit<FollowState> {
     try {
       await deleteFollowingUsecase.call(otherUserId);
 
+      if (isClosed) return;
+
       emit(
         state.copyWith(
           isActionLoading: false,
@@ -89,6 +93,7 @@ class FollowCubit extends Cubit<FollowState> {
 
   Future<bool> isFollowing(String otherUserId) async {
     bool isFollowing = false;
+
     emit(
       state.copyWith(
         isActionLoading: true,
@@ -100,6 +105,8 @@ class FollowCubit extends Cubit<FollowState> {
     try {
       isFollowing = await isFollowingUsecase.call(otherUserId);
 
+      if (isClosed) return isFollowing;
+
       emit(
         state.copyWith(
           isActionLoading: false,
@@ -109,6 +116,8 @@ class FollowCubit extends Cubit<FollowState> {
         ),
       );
     } catch (e) {
+      if (isClosed) return isFollowing;
+
       emit(
         state.copyWith(
           isActionLoading: false,
@@ -117,6 +126,7 @@ class FollowCubit extends Cubit<FollowState> {
         ),
       );
     }
+
     return isFollowing;
   }
 
@@ -130,6 +140,8 @@ class FollowCubit extends Cubit<FollowState> {
         followingCountUsecase.call(userId),
       ]);
 
+      if (isClosed) return;
+
       emit(
         state.copyWith(
           followersCount: results[0],
@@ -138,6 +150,8 @@ class FollowCubit extends Cubit<FollowState> {
         ),
       );
     } catch (e) {
+      if (isClosed) return;
+
       emit(state.copyWith(isCountsLoading: false, errorMessage: e.toString()));
     }
   }

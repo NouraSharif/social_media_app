@@ -5,15 +5,22 @@ import 'package:social_media_app/core/constants/app_colors.dart';
 import 'package:social_media_app/core/routes/app_routes.dart';
 import 'package:social_media_app/core/theme/app_text_styles.dart';
 import 'package:social_media_app/core/widgets/app_snack_bar.dart';
+import 'package:social_media_app/core/widgets/empty_state_message.dart';
+import 'package:social_media_app/features/following_followers/presentation/bloc/follow_cubit.dart';
+import 'package:social_media_app/features/following_followers/presentation/bloc/follow_state.dart';
 import 'package:social_media_app/features/following_followers/presentation/widgets/profile_action_buttons.dart';
 import 'package:social_media_app/features/following_followers/presentation/widgets/profile_header.dart';
 import 'package:social_media_app/features/home/presentation/bloc/post_feed_bloc.dart';
 import 'package:social_media_app/features/home/presentation/bloc/post_feed_event.dart';
 import 'package:social_media_app/features/home/presentation/bloc/post_feed_state.dart';
 import 'package:social_media_app/features/posts/presentation/widgets/post_card.dart';
+import 'package:social_media_app/features/profile/presentation/bloc/profile/profile_cubit.dart';
+import 'package:social_media_app/features/profile/presentation/bloc/profile/profile_state.dart';
 
 class UserProfilePage extends StatefulWidget {
-  const UserProfilePage({super.key});
+  final String userId;
+
+  const UserProfilePage({super.key, required this.userId});
 
   @override
   State<UserProfilePage> createState() => _UserProfilePageState();
@@ -21,6 +28,29 @@ class UserProfilePage extends StatefulWidget {
 
 class _UserProfilePageState extends State<UserProfilePage> {
   bool isFollowing = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    checkFollowing();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<FollowCubit>().getFollowCounts(widget.userId);
+    });
+    //get user profile
+    context.read<ProfileCubit>().get(widget.userId);
+  }
+
+  Future<void> checkFollowing() async {
+    final result = await context.read<FollowCubit>().isFollowing(widget.userId);
+
+    if (!mounted) return;
+
+    setState(() {
+      isFollowing = result;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,45 +82,84 @@ class _UserProfilePageState extends State<UserProfilePage> {
           floatHeaderSlivers: true,
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
             SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ProfileHeader(
-                    displayName: 'Ahmed M. Al-Azaiza',
-                    image: null,
-                    postCount: '20',
-                    followersCount: '100K',
-                    followingCount: '250',
-                  ),
-                  Container(
-                    padding: const EdgeInsets.only(
-                      bottom: 16,
-                      left: 20,
-                      right: 20,
-                    ),
-                    child: const Text(
-                      "Business account: @uxui.master\nUXUI Designer @crowdbotics👨‍💼",
-                    ),
-                  ),
-                  ProfileActionButtons(
-                    displayName: 'Ahmed M. Al-Azaiza',
-                    isFollowing: isFollowing,
-                    onFollow: () {
-                      setState(() {
-                        isFollowing = true;
-                      });
-                    },
-                    onRemoveUser: () {
-                      setState(() {
-                        isFollowing = false;
-                      });
-                      context.pop();
-                    },
-                    onChat: () {},
-                  ),
+              child: BlocBuilder<ProfileCubit, ProfileState>(
+                builder: (context, state) {
+                  if (state is ProfileFailure) {
+                    AppSnackBar.showError(context, state.message);
+                  }
 
-                  const SizedBox(height: 20),
-                ],
+                  if (state is ProfileSuccess) {
+                    final user = state.profile;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        BlocBuilder<FollowCubit, FollowState>(
+                          builder: (context, followState) {
+                            return ProfileHeader(
+                              displayName: user.displayName,
+                              image: user.profileImageUrl,
+                              postCount: '20',
+                              followersCount: '${followState.followersCount}',
+                              followingCount: '${followState.followingCount}',
+                              onTapFollowers: () {
+                                context.push(
+                                  AppRoutes.followersProfile,
+                                  extra: widget.userId,
+                                );
+                              },
+                              onTapFollowing: () {
+                                context.push(
+                                  AppRoutes.followingProfile,
+                                  extra: widget.userId,
+                                );
+                              },
+                            );
+                          },
+                        ),
+                        if (user.bio.isNotEmpty == true)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: 16,
+                              left: 20,
+                              right: 20,
+                            ),
+                            child: Text(user.bio),
+                          ),
+
+                        ProfileActionButtons(
+                          displayName: user.displayName,
+                          isFollowing: isFollowing,
+                          onFollow: () {
+                            setState(() {
+                              isFollowing = true;
+                            });
+
+                            context.read<FollowCubit>().addFollow(
+                              widget.userId,
+                            );
+                          },
+                          onRemoveUser: () {
+                            setState(() {
+                              isFollowing = false;
+                            });
+
+                            context.read<FollowCubit>().deleteFollowing(
+                              widget.userId,
+                            );
+
+                            context.pop();
+                          },
+                          onChat: () {},
+                        ),
+
+                        const SizedBox(height: 20),
+                      ],
+                    );
+                  }
+
+                  return const SizedBox.shrink();
+                },
               ),
             ),
             SliverPersistentHeader(
@@ -151,8 +220,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
                     case PostFeedStatus.success:
                       if (state.posts.isEmpty) {
-                        return const Center(
-                          child: Text('No posts yet. Create the first one!'),
+                        EmptyStateMessage(
+                          message: 'No posts yet. Create the first one!',
                         );
                       }
                       return ListView.builder(
