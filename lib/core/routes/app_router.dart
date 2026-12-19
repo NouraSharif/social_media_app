@@ -39,10 +39,9 @@ import 'package:social_media_app/features/post_details/presentation/pages/post_d
 import '../../features/home/presentation/pages/home_shell.dart';
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.auth,
-  // FirebaseAuth.instance.currentUser != null
-  //     ? AppRoutes.home
-  //     : AppRoutes.auth,
+  initialLocation: FirebaseAuth.instance.currentUser != null
+      ? AppRoutes.home
+      : AppRoutes.auth,
 
   routes: [
     GoRoute(
@@ -214,20 +213,29 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final data = state.extra as Map<String, dynamic>;
 
-        return BlocProvider(
-          create: (context) => ChatBloc(
-            sendMessageUseCase: sendMessageUseCase,
-            getMessagesUseCase: getMessagesUseCase,
-            uploadChatImageUseCase: uploadChatImageUseCase,
-            getOrCreateChatUseCase: getOrCreateChatUseCase,
-            markMessagesAsReadUseCase: markMessagesAsReadUseCase,
-          ),
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (context) => ChatBloc(
+                sendMessageUseCase: sendMessageUseCase,
+                getMessagesUseCase: getMessagesUseCase,
+                uploadChatImageUseCase: uploadChatImageUseCase,
+                getOrCreateChatUseCase: getOrCreateChatUseCase,
+                markMessagesAsReadUseCase: markMessagesAsReadUseCase,
+              ),
+            ),
+            BlocProvider(
+              create: (context) => ProfileCubit(
+                getProfile: getProfile,
+                saveProfile: saveProfile,
+                uploadProfileImage: uploadProfileImage,
+                updateProfileUseCase: updateProfile,
+              ),
+            ),
+          ],
           child: ChatPage(
-            chatId: data['chatId'] as String,
             otherUserId: data['otherUserId'] as String,
-            displayName: data['displayName'] as String,
-            userName: data['userName'] as String,
-            image: data['image'] as String?,
+            chatId: data['chatId'] as String?,
           ),
         );
       },

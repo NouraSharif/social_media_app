@@ -17,22 +17,14 @@ import 'package:social_media_app/features/chat/presentation/pages/widgets/docume
 import 'package:social_media_app/core/widgets/empty_state_message.dart';
 import 'package:social_media_app/features/chat/presentation/pages/widgets/message_bubble.dart';
 import 'package:social_media_app/features/chat/presentation/pages/widgets/message_input_bar.dart';
+import 'package:social_media_app/features/profile/presentation/bloc/profile/profile_cubit.dart';
+import 'package:social_media_app/features/profile/presentation/bloc/profile/profile_state.dart';
 
 class ChatPage extends StatefulWidget {
-  final String chatId;
+  final String? chatId;
   final String otherUserId;
-  final String displayName;
-  final String userName;
-  final String? image;
 
-  const ChatPage({
-    super.key,
-    required this.chatId,
-    required this.otherUserId,
-    required this.displayName,
-    required this.userName,
-    this.image,
-  });
+  const ChatPage({super.key, required this.chatId, required this.otherUserId});
 
   @override
   State<ChatPage> createState() => _ChatPageState();
@@ -53,15 +45,17 @@ class _ChatPageState extends State<ChatPage> {
   void initState() {
     super.initState();
 
-    if (widget.chatId.isEmpty) {
+    if (widget.chatId == null || widget.chatId!.isEmpty) {
       context.read<ChatBloc>().add(
         OpenNewChat(otherUserId: widget.otherUserId),
       );
     } else {
-      context.read<ChatBloc>().add(GetMessages(chatId: widget.chatId));
+      context.read<ChatBloc>().add(GetMessages(chatId: widget.chatId!));
 
-      context.read<ChatBloc>().add(MarkMessagesAsRead(chatId: widget.chatId));
+      context.read<ChatBloc>().add(MarkMessagesAsRead(chatId: widget.chatId!));
     }
+
+    context.read<ProfileCubit>().get(widget.otherUserId);
   }
 
   @override
@@ -182,14 +176,30 @@ class _ChatPageState extends State<ChatPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: ChatUserHeader(
-          onTap: () {
-            context.push(AppRoutes.userProfile, extra: widget.otherUserId);
+        title: BlocBuilder<ProfileCubit, ProfileState>(
+          builder: (context, state) {
+            if (state is ProfileSuccess) {
+              final user = state.profile;
+
+              return ChatUserHeader(
+                onTap: () {
+                  context.push(
+                    AppRoutes.userProfile,
+                    extra: widget.otherUserId,
+                  );
+                },
+                userImage: user.profileImageUrl,
+                displayName: user.displayName,
+                username: user.username,
+                isActive: false,
+              );
+            }
+
+            return const SizedBox(
+              height: 40,
+              child: Center(child: CircularProgressIndicator()),
+            );
           },
-          userImage: widget.image,
-          displayName: widget.displayName,
-          username: widget.userName,
-          isActive: false,
         ),
       ),
       body: BlocConsumer<ChatBloc, ChatState>(

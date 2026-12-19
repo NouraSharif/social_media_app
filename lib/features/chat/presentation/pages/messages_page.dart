@@ -187,9 +187,6 @@ class _MessagesPageState extends State<MessagesPage>
                                               extra: {
                                                 'chatId': chat.chatId,
                                                 'otherUserId': chat.otherUserId,
-                                                'displayName': chat.displayName,
-                                                'userName': chat.userName,
-                                                'image': chat.image,
                                               },
                                             );
                                           },

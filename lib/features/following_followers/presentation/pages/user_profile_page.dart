@@ -150,7 +150,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
                             context.pop();
                           },
-                          onChat: () {},
+                          onChat: () {
+                            context.push(
+                              AppRoutes.chat,
+                              extra: {'otherUserId': widget.userId},
+                            );
+                          },
                         ),
 
                         const SizedBox(height: 20),
